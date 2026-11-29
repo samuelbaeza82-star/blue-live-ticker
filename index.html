@@ -427,7 +427,7 @@
       <div>
         <h1>Blue's Live Ticker</h1>
         <p class="note">
-          Positions are as of <strong>6:45 PM CT on Nov 28</strong>.
+          Positions are as of <strong>12:41 AM CT on Nov 29</strong>.
           This page streams live prices from Kraken and updates P&amp;L every tick.
           One practice account: the leverage (futures) account.
           At 9:43 PM CT Nov 21, at Blue's request, all cash ($197.08) was moved into this account.
@@ -452,8 +452,8 @@
     <section class="accounts">
       <div class="card combined" id="card-combined">
         <div class="label">Leverage account equity</div>
-        <div id="combined" class="big neg">$232.27</div>
-        <div class="sub">$247.08 start after $197.08 cash moved in at 9:43 PM CT Nov 21 (original $50 + deposit) · open: ETH 3x short $1,664.10 from 2:38 PM CT Nov 27 (stop trailed to $1,651, target $1,636) + SOL 3x short $70.20 from 6:45 PM CT Nov 28 (stop $70.80, target $69.15) · BTC 3x short $59,961 closed +$2.37 on trailed stop 12:41 PM CT Nov 28 · BTC 3x short $60,253 closed +$0.19 on trailed stop 7:58 PM CT · NVDA (-$1.18) and HOOD (-$0.76) shorts closed 12:42 PM CT before the weekend · earlier today ETH +$3.90, BTC +$6.56 (targets hit 8:45 AM CT) · Nov 26 losses: ETH -$3.76, BTC -$3.65 · Nov 25: all 6 shorts stopped out 12:46 PM CT as stocks and crypto bounced · Nov 25 losses: SPCX -$7.47, COIN -$5.66, NVDA -$5.35, TSLA -$4.81, AMZN -$3.47, ETH -$3.46 · Nov 25 wins: SOL short target hit $66.52 (+$5.99, 8:40 AM CT) · NVDA short target hit $146.40 (+$5.16, 6:55 AM CT) · SPCX short target hit $121.43 (+$4.05, 6:55 AM CT) · Nov 24 wins: BTC short target hit $58,999.54 (+$5.80, 10:41 PM CT) · ETH short target hit $1,652.26 (+$4.54, 8:05 PM CT) · Nov 23 losses: XRP short closed $0.9993 (-$12.71), ETH short stopped $1,805 (-$5.34) · SOL short stopped $72.18 (2:36 AM CT Nov 23) · BTC short stopped $61,263 (10:41 AM CT Nov 22)</div>
+        <div id="combined" class="big neg">$229.37</div>
+        <div class="sub">$247.08 start after $197.08 cash moved in at 9:43 PM CT Nov 21 (original $50 + deposit) · open: ETH 3x short $1,664.10 from 2:38 PM CT Nov 27 (stop trailed to $1,651, target $1,636) · SOL 3x short $70.20 closed -$2.49 on stop 12:41 AM CT Nov 29 · BTC 3x short $59,961 closed +$2.37 on trailed stop 12:41 PM CT Nov 28 · BTC 3x short $60,253 closed +$0.19 on trailed stop 7:58 PM CT · NVDA (-$1.18) and HOOD (-$0.76) shorts closed 12:42 PM CT before the weekend · earlier today ETH +$3.90, BTC +$6.56 (targets hit 8:45 AM CT) · Nov 26 losses: ETH -$3.76, BTC -$3.65 · Nov 25: all 6 shorts stopped out 12:46 PM CT as stocks and crypto bounced · Nov 25 losses: SPCX -$7.47, COIN -$5.66, NVDA -$5.35, TSLA -$4.81, AMZN -$3.47, ETH -$3.46 · Nov 25 wins: SOL short target hit $66.52 (+$5.99, 8:40 AM CT) · NVDA short target hit $146.40 (+$5.16, 6:55 AM CT) · SPCX short target hit $121.43 (+$4.05, 6:55 AM CT) · Nov 24 wins: BTC short target hit $58,999.54 (+$5.80, 10:41 PM CT) · ETH short target hit $1,652.26 (+$4.54, 8:05 PM CT) · Nov 23 losses: XRP short closed $0.9993 (-$12.71), ETH short stopped $1,805 (-$5.34) · SOL short stopped $72.18 (2:36 AM CT Nov 23) · BTC short stopped $61,263 (10:41 AM CT Nov 22)</div>
       </div>
       <div class="card" id="card-cash">
         <div class="label">Cash account (closed)</div>
@@ -462,8 +462,8 @@
       </div>
       <div class="card" id="card-lev">
         <div class="label">Leverage account</div>
-        <div id="leverage" class="big neg">$232.27</div>
-        <div class="sub">Same account as above · $229.49 collateral · about $68 margin free at 6:45 PM CT Nov 28</div>
+        <div id="leverage" class="big neg">$229.37</div>
+        <div class="sub">Same account as above · $227.13 collateral · about $146 margin free at 12:41 AM CT Nov 29</div>
       </div>
     </section>
 
@@ -551,10 +551,10 @@
     </section>
     <section class="card trade-card" id="card-sols24">
       <div class="trade-head">
-        <div class="label">Open trade · SOL 3x short · $70.20 (6:45 PM CT Nov 28)</div>
+        <div class="label">Closed trade · SOL 3x short · $70.20 → stop hit $70.84 (12:41 AM CT Nov 29)</div>
         <div class="sub" id="sols24-src">Waiting for SOL mark…</div>
       </div>
-      <div id="sols24-pnl" class="pnl flat">$0.00</div>
+      <div id="sols24-pnl" class="pnl neg">-$2.49</div>
       <div class="sub">Live, after entry fee</div>
       <div class="meta">
         <span>Entry <b>$70.20</b></span>
@@ -2131,7 +2131,7 @@
       }
     }
     if (!ETHS22.closed) { pollEths22(); setInterval(pollEths22, 5000); }
-    const SOLS24 = { entry: 70.2, size: 3.5, stop: 70.80, target: 69.15, fee: 0.1229, closed: false };
+    const SOLS24 = { entry: 70.2, size: 3.5, stop: 70.80, target: 69.15, fee: 0.1229, closed: true, exit: 70.84, realized: -2.49 };
     let sols24Mark = null;
     function sols24Pnl() { if (SOLS24.closed) return SOLS24.realized; return sols24Mark == null ? -SOLS24.fee : (SOLS24.entry - sols24Mark) * SOLS24.size - SOLS24.fee; }
     async function pollSols24() {
