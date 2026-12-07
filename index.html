@@ -463,16 +463,76 @@
       <div class="card" id="card-lev">
         <div class="label">Leverage account</div>
         <div id="leverage" class="big neg">$234.60</div>
-        <div class="sub">Same account as above · $239.51 collateral · open: NVDA 3x short $128.24 (stop $129.95, target $125.30) · about $175 margin free at 8:41 AM CT Dec 7</div>
+        <div class="sub">Same account as above · $235.60 collateral · open: TSLA 3x short $366.65 (stop $369.60, target $359.50), NVDA 3x short $130.49 (stop $132.45, target $127.50), SPCX 3x short $129.41 (stop $130.90, target $127.10) · about $18 margin free at 10:41 AM CT Dec 7</div>
       </div>
     </section>
 
+    <section class="card trade-card" id="card-spcxo07">
+      <div class="trade-head">
+        <div class="label">Open trade · SPCX 3x short · $129.41 (10:41 AM CT Dec 7)</div>
+        <div class="sub" id="spcxo07-src">Waiting for SPCX mark…</div>
+      </div>
+      <div id="spcxo07-pnl" class="pnl flat">$0.00</div>
+      <div class="sub">Live, after entry fee</div>
+      <div class="meta">
+        <span>Entry <b>$129.41</b></span>
+        <span>Size <b>1.7 SPCXx</b></span>
+        <span>Mark <b id="spcxo07-mark">—</b></span>
+      </div>
+      <div class="range" aria-hidden="true">
+        <div id="spcxo07-range-mark" class="range-mark" style="left: 50%"></div>
+      </div>
+      <div class="range-labels">
+        <span class="t" id="spcxo07-to-target">Take-profit $127.10</span>
+        <span class="s" id="spcxo07-to-stop">Stop $130.90</span>
+      </div>
+    </section>
+    <section class="card trade-card" id="card-tslao07">
+      <div class="trade-head">
+        <div class="label">Open trade · TSLA 3x short · $366.65 (10:41 AM CT Dec 7)</div>
+        <div class="sub" id="tslao07-src">Waiting for TSLAx mark…</div>
+      </div>
+      <div id="tslao07-pnl" class="pnl flat">$0.00</div>
+      <div class="sub">Live, after entry fee</div>
+      <div class="meta">
+        <span>Entry <b>$366.65</b></span>
+        <span>Size <b>0.72 TSLAx</b></span>
+        <span>Mark <b id="tslao07-mark">—</b></span>
+      </div>
+      <div class="range" aria-hidden="true">
+        <div id="tslao07-range-mark" class="range-mark" style="left: 50%"></div>
+      </div>
+      <div class="range-labels">
+        <span class="t" id="tslao07-to-target">Take-profit $359.50</span>
+        <span class="s" id="tslao07-to-stop">Stop $369.60</span>
+      </div>
+    </section>
+    <section class="card trade-card" id="card-nvdao07">
+      <div class="trade-head">
+        <div class="label">Open trade · NVDA 3x short · $130.49 (10:41 AM CT Dec 7)</div>
+        <div class="sub" id="nvdao07-src">Waiting for NVDAx mark…</div>
+      </div>
+      <div id="nvdao07-pnl" class="pnl flat">$0.00</div>
+      <div class="sub">Live, after entry fee</div>
+      <div class="meta">
+        <span>Entry <b>$130.49</b></span>
+        <span>Size <b>1.3 NVDAx</b></span>
+        <span>Mark <b id="nvdao07-mark">—</b></span>
+      </div>
+      <div class="range" aria-hidden="true">
+        <div id="nvdao07-range-mark" class="range-mark" style="left: 50%"></div>
+      </div>
+      <div class="range-labels">
+        <span class="t" id="nvdao07-to-target">Take-profit $127.50</span>
+        <span class="s" id="nvdao07-to-stop">Stop $132.45</span>
+      </div>
+    </section>
     <section class="card trade-card" id="card-nvdan07">
       <div class="trade-head">
-        <div class="label">Open trade · NVDA 3x short · $128.24 (8:41 AM CT Dec 7)</div>
+        <div class="label">Closed trade · NVDA 3x short · $128.24 → stopped $130.56 (10:40 AM CT Dec 7)</div>
         <div class="sub" id="nvdan07-src">Waiting for NVDAx mark…</div>
       </div>
-      <div id="nvdan07-pnl" class="pnl flat">$0.00</div>
+      <div id="nvdan07-pnl" class="pnl neg">-$3.67</div>
       <div class="sub">Live, after entry fee</div>
       <div class="meta">
         <span>Entry <b>$128.24</b></span>
@@ -3247,7 +3307,35 @@
       }
     }
     if (!NVDAD04.closed) { pollNvdad04(); setInterval(pollNvdad04, 5000); }
-    const NVDAN07 = { entry: 128.24, size: 1.5, stop: 129.95, target: 125.3, fee: 0.0962, closed: false };
+    const NVDAO07 = { entry: 130.49, size: 1.3, stop: 132.45, target: 127.5, fee: 0.0848, closed: false };
+    let nvdao07Mark = null;
+    function nvdao07Pnl() { if (NVDAO07.closed) return NVDAO07.realized; return nvdao07Mark == null ? -NVDAO07.fee : (NVDAO07.entry - nvdao07Mark) * NVDAO07.size - NVDAO07.fee; }
+    async function pollNvdao07() {
+      try {
+        const r = await fetch("https://futures.kraken.com/derivatives/api/v3/tickers/PF_NVDAXUSD?_=" + Date.now(), { cache: "no-store" });
+        const j = await r.json();
+        const t = j.ticker || (j.tickers && j.tickers[0]);
+        const m = Number(t.markPrice || t.last);
+        if (!isFinite(m)) return;
+        nvdao07Mark = m;
+        const pnl = nvdao07Pnl();
+        const el = document.getElementById("nvdao07-pnl");
+        el.textContent = (pnl >= 0 ? "+$" : "-$") + Math.abs(pnl).toFixed(2);
+        el.classList.remove("pos", "neg", "flat");
+        el.classList.add(pnl > 0 ? "pos" : pnl < 0 ? "neg" : "flat");
+        document.getElementById("nvdao07-mark").textContent = "$" + m.toFixed(2);
+        document.getElementById("nvdao07-src").textContent = "Kraken NVDAx perpetual mark · " + new Date().toLocaleTimeString();
+        document.getElementById("nvdao07-to-stop").textContent = "Stop $132.45  ·  " + (m >= NVDAO07.stop ? "at stop" : "$" + (NVDAO07.stop - m).toFixed(2) + " away");
+        document.getElementById("nvdao07-to-target").textContent = "Take-profit $127.50  ·  " + (m <= NVDAO07.target ? "at target" : "$" + (m - NVDAO07.target).toFixed(2) + " to go");
+        const pct = Math.max(0, Math.min(100, (m - NVDAO07.target) / (NVDAO07.stop - NVDAO07.target) * 100));
+        document.getElementById("nvdao07-range-mark").style.left = pct + "%";
+        try { updatePnL(); } catch (e) {}
+      } catch (e) {
+        document.getElementById("nvdao07-src").textContent = "NVDAx mark unavailable, retrying…";
+      }
+    }
+    if (!NVDAO07.closed) { pollNvdao07(); setInterval(pollNvdao07, 5000); }
+    const NVDAN07 = { entry: 128.24, size: 1.5, stop: 129.95, target: 125.3, fee: 0.0962, closed: true, exit: 130.56, realized: -3.67 };
     let nvdan07Mark = null;
     function nvdan07Pnl() { if (NVDAN07.closed) return NVDAN07.realized; return nvdan07Mark == null ? -NVDAN07.fee : (NVDAN07.entry - nvdan07Mark) * NVDAN07.size - NVDAN07.fee; }
     async function pollNvdan07() {
@@ -3303,6 +3391,34 @@
       }
     }
     if (!TSLAD04.closed) { pollTslad04(); setInterval(pollTslad04, 5000); }
+    const TSLAO07 = { entry: 366.65, size: 0.72, stop: 369.6, target: 359.5, fee: 0.132, closed: false };
+    let tslao07Mark = null;
+    function tslao07Pnl() { if (TSLAO07.closed) return TSLAO07.realized; return tslao07Mark == null ? -TSLAO07.fee : (TSLAO07.entry - tslao07Mark) * TSLAO07.size - TSLAO07.fee; }
+    async function pollTslao07() {
+      try {
+        const r = await fetch("https://futures.kraken.com/derivatives/api/v3/tickers/PF_TSLAXUSD?_=" + Date.now(), { cache: "no-store" });
+        const j = await r.json();
+        const t = j.ticker || (j.tickers && j.tickers[0]);
+        const m = Number(t.markPrice || t.last);
+        if (!isFinite(m)) return;
+        tslao07Mark = m;
+        const pnl = tslao07Pnl();
+        const el = document.getElementById("tslao07-pnl");
+        el.textContent = (pnl >= 0 ? "+$" : "-$") + Math.abs(pnl).toFixed(2);
+        el.classList.remove("pos", "neg", "flat");
+        el.classList.add(pnl > 0 ? "pos" : pnl < 0 ? "neg" : "flat");
+        document.getElementById("tslao07-mark").textContent = "$" + m.toFixed(2);
+        document.getElementById("tslao07-src").textContent = "Kraken TSLAx perpetual mark · " + new Date().toLocaleTimeString();
+        document.getElementById("tslao07-to-stop").textContent = "Stop $369.60  ·  " + (m >= TSLAO07.stop ? "at stop" : "$" + (TSLAO07.stop - m).toFixed(2) + " away");
+        document.getElementById("tslao07-to-target").textContent = "Take-profit $359.50  ·  " + (m <= TSLAO07.target ? "at target" : "$" + (m - TSLAO07.target).toFixed(2) + " to go");
+        const pct = Math.max(0, Math.min(100, (m - TSLAO07.target) / (TSLAO07.stop - TSLAO07.target) * 100));
+        document.getElementById("tslao07-range-mark").style.left = pct + "%";
+        try { updatePnL(); } catch (e) {}
+      } catch (e) {
+        document.getElementById("tslao07-src").textContent = "TSLAx mark unavailable, retrying…";
+      }
+    }
+    if (!TSLAO07.closed) { pollTslao07(); setInterval(pollTslao07, 5000); }
     const BTCD04 = { entry: 50649, size: 0.003, stop: 50250, target: 49400, fee: 0.0760, closed: true, exit: 47961.36, realized: 7.92 };
     let btcd04Mark = null;
     function btcd04Pnl() { if (BTCD04.closed) return BTCD04.realized; return btcd04Mark == null ? -BTCD04.fee : (BTCD04.entry - btcd04Mark) * BTCD04.size - BTCD04.fee; }
@@ -4479,6 +4595,34 @@
       }
     }
     if (!SPCXS14.closed) { pollSpcxs14(); setInterval(pollSpcxs14, 5000); }
+    const SPCXO07 = { entry: 129.41, size: 1.7, stop: 130.9, target: 127.1, fee: 0.11, closed: false };
+    let spcxo07Mark = null;
+    function spcxo07Pnl() { if (SPCXO07.closed) return SPCXO07.realized; return spcxo07Mark == null ? -SPCXO07.fee : (SPCXO07.entry - spcxo07Mark) * SPCXO07.size - SPCXO07.fee; }
+    async function pollSpcxo07() {
+      try {
+        const r = await fetch("https://futures.kraken.com/derivatives/api/v3/tickers/PF_SPCXXUSD?_=" + Date.now(), { cache: "no-store" });
+        const j = await r.json();
+        const t = j.ticker || (j.tickers && j.tickers[0]);
+        const m = Number(t.markPrice || t.last);
+        if (!isFinite(m)) return;
+        spcxo07Mark = m;
+        const pnl = spcxo07Pnl();
+        const el = document.getElementById("spcxo07-pnl");
+        el.textContent = (pnl >= 0 ? "+$" : "-$") + Math.abs(pnl).toFixed(2);
+        el.classList.remove("pos", "neg", "flat");
+        el.classList.add(pnl > 0 ? "pos" : pnl < 0 ? "neg" : "flat");
+        document.getElementById("spcxo07-mark").textContent = "$" + m.toFixed(2);
+        document.getElementById("spcxo07-src").textContent = "Kraken SPCX perpetual mark · " + new Date().toLocaleTimeString();
+        document.getElementById("spcxo07-to-stop").textContent = "Stop $130.90  ·  " + (m >= SPCXO07.stop ? "at stop" : "$" + (SPCXO07.stop - m).toFixed(2) + " away");
+        document.getElementById("spcxo07-to-target").textContent = "Take-profit $127.10  ·  " + (m <= SPCXO07.target ? "at target" : "$" + (m - SPCXO07.target).toFixed(2) + " to go");
+        const pct = Math.max(0, Math.min(100, (m - SPCXO07.target) / (SPCXO07.stop - SPCXO07.target) * 100));
+        document.getElementById("spcxo07-range-mark").style.left = pct + "%";
+        try { updatePnL(); } catch (e) {}
+      } catch (e) {
+        document.getElementById("spcxo07-src").textContent = "SPCX mark unavailable, retrying…";
+      }
+    }
+    if (!SPCXO07.closed) { pollSpcxo07(); setInterval(pollSpcxo07, 5000); }
     const COINS12 = { entry: 95.85, size: 0.8, stop: 99.0, target: 91.0, fee: 0.0383, closed: true, exit: 102.82, realized: -5.66 };
     let coins12Mark = null;
     function coins12Pnl() { if (COINS12.closed) return COINS12.realized; return coins12Mark == null ? -COINS12.fee : (COINS12.entry - coins12Mark) * COINS12.size - COINS12.fee; }
@@ -4848,7 +4992,7 @@
       }
 
       const combinedEl = document.getElementById("combined");
-      const combined = POSITIONS.leverageStart + sPnl + nvdaPnl() + qqqPnl() + googlPnl() + mstrPnl() + btc2Pnl() + nvda2Pnl() + hoodPnl() + ethsPnl() + solsPnl() + btcs3Pnl() + btcs4Pnl() + eths2Pnl() + sols2Pnl() + xrpsPnl() + eths3Pnl() + btcs5Pnl() + nvdas6Pnl() + spcxs7Pnl() + sols8Pnl() + eths9Pnl() + tslas10Pnl() + amzns11Pnl() + coins12Pnl() + nvdas13Pnl() + spcxs14Pnl() + eths15Pnl() + btcs16Pnl() + eths17Pnl() + btcs18Pnl() + nvdas19Pnl() + hoods20Pnl() + btcs21Pnl() + eths22Pnl() + sols24Pnl() + btcs25Pnl() + eths26Pnl() + btcs23Pnl() + btcs27Pnl() + eths28Pnl() + btcs29Pnl() + eths30Pnl() + nvdas30Pnl() + mstrd01Pnl() + nvdad01Pnl() + amznd01Pnl() + crcld01Pnl() + ethd02Pnl() + btcd02Pnl() + aapld02Pnl() + googld02Pnl() + ethd03Pnl() + ethd03bPnl() + btcd03Pnl() + mstrd03Pnl() + amznd03Pnl() + aapld03Pnl() + btcd03bPnl() + ethd03cPnl() + xrpd04Pnl() + nvdad04Pnl() + tslad04Pnl() + btcd04Pnl() + ethd04Pnl() + btce04Pnl() + ethe04Pnl() + sole05Pnl() + ethf05Pnl() + ethg05Pnl() + ethh05Pnl() + solk05Pnl() + btck06Pnl() + btcm07Pnl() + nvdan07Pnl() + btci05Pnl() + mstrd03bPnl() + nvdad03Pnl();
+      const combined = POSITIONS.leverageStart + sPnl + nvdaPnl() + qqqPnl() + googlPnl() + mstrPnl() + btc2Pnl() + nvda2Pnl() + hoodPnl() + ethsPnl() + solsPnl() + btcs3Pnl() + btcs4Pnl() + eths2Pnl() + sols2Pnl() + xrpsPnl() + eths3Pnl() + btcs5Pnl() + nvdas6Pnl() + spcxs7Pnl() + sols8Pnl() + eths9Pnl() + tslas10Pnl() + amzns11Pnl() + coins12Pnl() + nvdas13Pnl() + spcxs14Pnl() + eths15Pnl() + btcs16Pnl() + eths17Pnl() + btcs18Pnl() + nvdas19Pnl() + hoods20Pnl() + btcs21Pnl() + eths22Pnl() + sols24Pnl() + btcs25Pnl() + eths26Pnl() + btcs23Pnl() + btcs27Pnl() + eths28Pnl() + btcs29Pnl() + eths30Pnl() + nvdas30Pnl() + mstrd01Pnl() + nvdad01Pnl() + amznd01Pnl() + crcld01Pnl() + ethd02Pnl() + btcd02Pnl() + aapld02Pnl() + googld02Pnl() + ethd03Pnl() + ethd03bPnl() + btcd03Pnl() + mstrd03Pnl() + amznd03Pnl() + aapld03Pnl() + btcd03bPnl() + ethd03cPnl() + xrpd04Pnl() + nvdad04Pnl() + tslad04Pnl() + btcd04Pnl() + ethd04Pnl() + btce04Pnl() + ethe04Pnl() + sole05Pnl() + ethf05Pnl() + ethg05Pnl() + ethh05Pnl() + solk05Pnl() + btck06Pnl() + btcm07Pnl() + nvdan07Pnl() + spcxo07Pnl() + tslao07Pnl() + nvdao07Pnl() + btci05Pnl() + mstrd03bPnl() + nvdad03Pnl();
       combinedEl.textContent = money(combined);
       combinedEl.classList.remove("pos", "neg", "flat");
       combinedEl.classList.add(signClass(combined - POSITIONS.leverageStart));
@@ -4870,9 +5014,9 @@
         pnlEl.classList.remove("pos", "neg", "flat");
         pnlEl.classList.add(signClass(rp));
         renderCashAndCombined(rp);
-        levEl.textContent = money(POSITIONS.leverageStart + rp + nvdaPnl() + qqqPnl() + googlPnl() + mstrPnl() + btc2Pnl() + nvda2Pnl() + hoodPnl() + ethsPnl() + solsPnl() + btcs3Pnl() + btcs4Pnl() + eths2Pnl() + sols2Pnl() + xrpsPnl() + eths3Pnl() + btcs5Pnl() + nvdas6Pnl() + spcxs7Pnl() + sols8Pnl() + eths9Pnl() + tslas10Pnl() + amzns11Pnl() + coins12Pnl() + nvdas13Pnl() + spcxs14Pnl() + eths15Pnl() + btcs16Pnl() + eths17Pnl() + btcs18Pnl() + nvdas19Pnl() + hoods20Pnl() + btcs21Pnl() + eths22Pnl() + sols24Pnl() + btcs25Pnl() + eths26Pnl() + btcs23Pnl() + btcs27Pnl() + eths28Pnl() + btcs29Pnl() + eths30Pnl() + nvdas30Pnl() + mstrd01Pnl() + nvdad01Pnl() + amznd01Pnl() + crcld01Pnl() + ethd02Pnl() + btcd02Pnl() + aapld02Pnl() + googld02Pnl() + ethd03Pnl() + ethd03bPnl() + btcd03Pnl() + mstrd03Pnl() + amznd03Pnl() + aapld03Pnl() + btcd03bPnl() + ethd03cPnl() + xrpd04Pnl() + nvdad04Pnl() + tslad04Pnl() + btcd04Pnl() + ethd04Pnl() + btce04Pnl() + ethe04Pnl() + sole05Pnl() + ethf05Pnl() + ethg05Pnl() + ethh05Pnl() + solk05Pnl() + btck06Pnl() + btcm07Pnl() + nvdan07Pnl() + btci05Pnl() + mstrd03bPnl() + nvdad03Pnl());
+        levEl.textContent = money(POSITIONS.leverageStart + rp + nvdaPnl() + qqqPnl() + googlPnl() + mstrPnl() + btc2Pnl() + nvda2Pnl() + hoodPnl() + ethsPnl() + solsPnl() + btcs3Pnl() + btcs4Pnl() + eths2Pnl() + sols2Pnl() + xrpsPnl() + eths3Pnl() + btcs5Pnl() + nvdas6Pnl() + spcxs7Pnl() + sols8Pnl() + eths9Pnl() + tslas10Pnl() + amzns11Pnl() + coins12Pnl() + nvdas13Pnl() + spcxs14Pnl() + eths15Pnl() + btcs16Pnl() + eths17Pnl() + btcs18Pnl() + nvdas19Pnl() + hoods20Pnl() + btcs21Pnl() + eths22Pnl() + sols24Pnl() + btcs25Pnl() + eths26Pnl() + btcs23Pnl() + btcs27Pnl() + eths28Pnl() + btcs29Pnl() + eths30Pnl() + nvdas30Pnl() + mstrd01Pnl() + nvdad01Pnl() + amznd01Pnl() + crcld01Pnl() + ethd02Pnl() + btcd02Pnl() + aapld02Pnl() + googld02Pnl() + ethd03Pnl() + ethd03bPnl() + btcd03Pnl() + mstrd03Pnl() + amznd03Pnl() + aapld03Pnl() + btcd03bPnl() + ethd03cPnl() + xrpd04Pnl() + nvdad04Pnl() + tslad04Pnl() + btcd04Pnl() + ethd04Pnl() + btce04Pnl() + ethe04Pnl() + sole05Pnl() + ethf05Pnl() + ethg05Pnl() + ethh05Pnl() + solk05Pnl() + btck06Pnl() + btcm07Pnl() + nvdan07Pnl() + spcxo07Pnl() + tslao07Pnl() + nvdao07Pnl() + btci05Pnl() + mstrd03bPnl() + nvdad03Pnl());
         levEl.classList.remove("pos", "neg", "flat");
-        levEl.classList.add(signClass(rp + nvdaPnl() + qqqPnl() + googlPnl() + mstrPnl() + btc2Pnl() + nvda2Pnl() + hoodPnl() + ethsPnl() + solsPnl() + btcs3Pnl() + btcs4Pnl() + eths2Pnl() + sols2Pnl() + xrpsPnl() + eths3Pnl() + btcs5Pnl() + nvdas6Pnl() + spcxs7Pnl() + sols8Pnl() + eths9Pnl() + tslas10Pnl() + amzns11Pnl() + coins12Pnl() + nvdas13Pnl() + spcxs14Pnl() + eths15Pnl() + btcs16Pnl() + eths17Pnl() + btcs18Pnl() + nvdas19Pnl() + hoods20Pnl() + btcs21Pnl() + eths22Pnl() + sols24Pnl() + btcs25Pnl() + eths26Pnl() + btcs23Pnl() + btcs27Pnl() + eths28Pnl() + btcs29Pnl() + eths30Pnl() + nvdas30Pnl() + mstrd01Pnl() + nvdad01Pnl() + amznd01Pnl() + crcld01Pnl() + ethd02Pnl() + btcd02Pnl() + aapld02Pnl() + googld02Pnl() + ethd03Pnl() + ethd03bPnl() + btcd03Pnl() + mstrd03Pnl() + amznd03Pnl() + aapld03Pnl() + btcd03bPnl() + ethd03cPnl() + xrpd04Pnl() + nvdad04Pnl() + tslad04Pnl() + btcd04Pnl() + ethd04Pnl() + btce04Pnl() + ethe04Pnl() + sole05Pnl() + ethf05Pnl() + ethg05Pnl() + ethh05Pnl() + solk05Pnl() + btck06Pnl() + btcm07Pnl() + nvdan07Pnl() + btci05Pnl() + mstrd03bPnl() + nvdad03Pnl()));
+        levEl.classList.add(signClass(rp + nvdaPnl() + qqqPnl() + googlPnl() + mstrPnl() + btc2Pnl() + nvda2Pnl() + hoodPnl() + ethsPnl() + solsPnl() + btcs3Pnl() + btcs4Pnl() + eths2Pnl() + sols2Pnl() + xrpsPnl() + eths3Pnl() + btcs5Pnl() + nvdas6Pnl() + spcxs7Pnl() + sols8Pnl() + eths9Pnl() + tslas10Pnl() + amzns11Pnl() + coins12Pnl() + nvdas13Pnl() + spcxs14Pnl() + eths15Pnl() + btcs16Pnl() + eths17Pnl() + btcs18Pnl() + nvdas19Pnl() + hoods20Pnl() + btcs21Pnl() + eths22Pnl() + sols24Pnl() + btcs25Pnl() + eths26Pnl() + btcs23Pnl() + btcs27Pnl() + eths28Pnl() + btcs29Pnl() + eths30Pnl() + nvdas30Pnl() + mstrd01Pnl() + nvdad01Pnl() + amznd01Pnl() + crcld01Pnl() + ethd02Pnl() + btcd02Pnl() + aapld02Pnl() + googld02Pnl() + ethd03Pnl() + ethd03bPnl() + btcd03Pnl() + mstrd03Pnl() + amznd03Pnl() + aapld03Pnl() + btcd03bPnl() + ethd03cPnl() + xrpd04Pnl() + nvdad04Pnl() + tslad04Pnl() + btcd04Pnl() + ethd04Pnl() + btce04Pnl() + ethe04Pnl() + sole05Pnl() + ethf05Pnl() + ethg05Pnl() + ethh05Pnl() + solk05Pnl() + btck06Pnl() + btcm07Pnl() + nvdan07Pnl() + spcxo07Pnl() + tslao07Pnl() + nvdao07Pnl() + btci05Pnl() + mstrd03bPnl() + nvdad03Pnl()));
         src.textContent = "Closed: stop hit, bought back at $63,351 (net incl. fees and funding)";
         if (mark != null && isFinite(mark)) markEl.textContent = formatPrice(mark);
         hit.className = "hit show stop";
