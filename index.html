@@ -463,10 +463,30 @@
       <div class="card" id="card-lev">
         <div class="label">Leverage account</div>
         <div id="leverage" class="big neg">$234.60</div>
-        <div class="sub">Same account as above · $235.60 collateral · open: TSLA 3x short $366.65 (stop $369.60, target $359.50), SPCX 3x short $129.41 (stop $129.85, target $127.10) · NVDA 3x short $130.49 closed -$1.48 on stop ($131.50) 4:36 PM CT Dec 7 · about $73 margin free at 4:36 PM CT Dec 7</div>
+        <div class="sub">Same account as above · $234.11 collateral · open: TSLA 3x short $366.65 (stop $369.60, target $359.50), SPCX 3x short $129.41 (stop $129.85, target $127.10), BTC 3x short $47,055 (stop $47,560, target $46,150) · about $11 margin free at 6:39 PM CT Dec 7</div>
       </div>
     </section>
 
+    <section class="card trade-card" id="card-btcp07">
+      <div class="trade-head">
+        <div class="label">Open trade · BTC 3x short · $47,055 (6:39 PM CT Dec 7)</div>
+        <div class="sub" id="btcp07-src">Waiting for BTC mark…</div>
+      </div>
+      <div id="btcp07-pnl" class="pnl flat">$0.00</div>
+      <div class="sub">Live, after entry fee</div>
+      <div class="meta">
+        <span>Entry <b>$47,055.00</b></span>
+        <span>Size <b>0.004 BTC</b></span>
+        <span>Mark <b id="btcp07-mark">—</b></span>
+      </div>
+      <div class="range" aria-hidden="true">
+        <div id="btcp07-range-mark" class="range-mark" style="left: 50%"></div>
+      </div>
+      <div class="range-labels">
+        <span class="t" id="btcp07-to-target">Take-profit $46,150</span>
+        <span class="s" id="btcp07-to-stop">Stop $47,560</span>
+      </div>
+    </section>
     <section class="card trade-card" id="card-spcxo07">
       <div class="trade-head">
         <div class="label">Open trade · SPCX 3x short · $129.41 (10:41 AM CT Dec 7)</div>
@@ -4119,6 +4139,34 @@
       }
     }
     if (!BTCM07.closed) { pollBtcm07(); setInterval(pollBtcm07, 5000); }
+    const BTCP07 = { entry: 47055, size: 0.004, stop: 47560, target: 46150, fee: 0.0941, closed: false };
+    let btcp07Mark = null;
+    function btcp07Pnl() { if (BTCP07.closed) return BTCP07.realized; return btcp07Mark == null ? -BTCP07.fee : (BTCP07.entry - btcp07Mark) * BTCP07.size - BTCP07.fee; }
+    async function pollBtcp07() {
+      try {
+        const r = await fetch("https://futures.kraken.com/derivatives/api/v3/tickers/PF_XBTUSD?_=" + Date.now(), { cache: "no-store" });
+        const j = await r.json();
+        const t = j.ticker || (j.tickers && j.tickers[0]);
+        const m = Number(t.markPrice || t.last);
+        if (!isFinite(m)) return;
+        btcp07Mark = m;
+        const pnl = btcp07Pnl();
+        const el = document.getElementById("btcp07-pnl");
+        el.textContent = (pnl >= 0 ? "+$" : "-$") + Math.abs(pnl).toFixed(2);
+        el.classList.remove("pos", "neg", "flat");
+        el.classList.add(pnl > 0 ? "pos" : pnl < 0 ? "neg" : "flat");
+        document.getElementById("btcp07-mark").textContent = "$" + m.toFixed(2);
+        document.getElementById("btcp07-src").textContent = "Kraken BTC perpetual mark · " + new Date().toLocaleTimeString();
+        document.getElementById("btcp07-to-stop").textContent = "Stop $47,560  ·  " + (m >= BTCP07.stop ? "at stop" : "$" + (BTCP07.stop - m).toFixed(2) + " away");
+        document.getElementById("btcp07-to-target").textContent = "Take-profit $46,150  ·  " + (m <= BTCP07.target ? "at target" : "$" + (m - BTCP07.target).toFixed(2) + " to go");
+        const pct = Math.max(0, Math.min(100, (m - BTCP07.target) / (BTCP07.stop - BTCP07.target) * 100));
+        document.getElementById("btcp07-range-mark").style.left = pct + "%";
+        try { updatePnL(); } catch (e) {}
+      } catch (e) {
+        document.getElementById("btcp07-src").textContent = "BTC mark unavailable, retrying…";
+      }
+    }
+    if (!BTCP07.closed) { pollBtcp07(); setInterval(pollBtcp07, 5000); }
     const HOODS20 = { entry: 67.65, size: 2.4, stop: 68.6, target: 65.75, fee: 0.0812, closed: true, exit: 67.9, realized: -0.76 };
     let hoods20Mark = null;
     function hoods20Pnl() { if (HOODS20.closed) return HOODS20.realized; return hoods20Mark == null ? -HOODS20.fee : (HOODS20.entry - hoods20Mark) * HOODS20.size - HOODS20.fee; }
@@ -4992,7 +5040,7 @@
       }
 
       const combinedEl = document.getElementById("combined");
-      const combined = POSITIONS.leverageStart + sPnl + nvdaPnl() + qqqPnl() + googlPnl() + mstrPnl() + btc2Pnl() + nvda2Pnl() + hoodPnl() + ethsPnl() + solsPnl() + btcs3Pnl() + btcs4Pnl() + eths2Pnl() + sols2Pnl() + xrpsPnl() + eths3Pnl() + btcs5Pnl() + nvdas6Pnl() + spcxs7Pnl() + sols8Pnl() + eths9Pnl() + tslas10Pnl() + amzns11Pnl() + coins12Pnl() + nvdas13Pnl() + spcxs14Pnl() + eths15Pnl() + btcs16Pnl() + eths17Pnl() + btcs18Pnl() + nvdas19Pnl() + hoods20Pnl() + btcs21Pnl() + eths22Pnl() + sols24Pnl() + btcs25Pnl() + eths26Pnl() + btcs23Pnl() + btcs27Pnl() + eths28Pnl() + btcs29Pnl() + eths30Pnl() + nvdas30Pnl() + mstrd01Pnl() + nvdad01Pnl() + amznd01Pnl() + crcld01Pnl() + ethd02Pnl() + btcd02Pnl() + aapld02Pnl() + googld02Pnl() + ethd03Pnl() + ethd03bPnl() + btcd03Pnl() + mstrd03Pnl() + amznd03Pnl() + aapld03Pnl() + btcd03bPnl() + ethd03cPnl() + xrpd04Pnl() + nvdad04Pnl() + tslad04Pnl() + btcd04Pnl() + ethd04Pnl() + btce04Pnl() + ethe04Pnl() + sole05Pnl() + ethf05Pnl() + ethg05Pnl() + ethh05Pnl() + solk05Pnl() + btck06Pnl() + btcm07Pnl() + nvdan07Pnl() + spcxo07Pnl() + tslao07Pnl() + nvdao07Pnl() + btci05Pnl() + mstrd03bPnl() + nvdad03Pnl();
+      const combined = POSITIONS.leverageStart + sPnl + nvdaPnl() + qqqPnl() + googlPnl() + mstrPnl() + btc2Pnl() + nvda2Pnl() + hoodPnl() + ethsPnl() + solsPnl() + btcs3Pnl() + btcs4Pnl() + eths2Pnl() + sols2Pnl() + xrpsPnl() + eths3Pnl() + btcs5Pnl() + nvdas6Pnl() + spcxs7Pnl() + sols8Pnl() + eths9Pnl() + tslas10Pnl() + amzns11Pnl() + coins12Pnl() + nvdas13Pnl() + spcxs14Pnl() + eths15Pnl() + btcs16Pnl() + eths17Pnl() + btcs18Pnl() + nvdas19Pnl() + hoods20Pnl() + btcs21Pnl() + eths22Pnl() + sols24Pnl() + btcs25Pnl() + eths26Pnl() + btcs23Pnl() + btcs27Pnl() + eths28Pnl() + btcs29Pnl() + eths30Pnl() + nvdas30Pnl() + mstrd01Pnl() + nvdad01Pnl() + amznd01Pnl() + crcld01Pnl() + ethd02Pnl() + btcd02Pnl() + aapld02Pnl() + googld02Pnl() + ethd03Pnl() + ethd03bPnl() + btcd03Pnl() + mstrd03Pnl() + amznd03Pnl() + aapld03Pnl() + btcd03bPnl() + ethd03cPnl() + xrpd04Pnl() + nvdad04Pnl() + tslad04Pnl() + btcd04Pnl() + ethd04Pnl() + btce04Pnl() + ethe04Pnl() + sole05Pnl() + ethf05Pnl() + ethg05Pnl() + ethh05Pnl() + solk05Pnl() + btck06Pnl() + btcm07Pnl() + btcp07Pnl() + nvdan07Pnl() + spcxo07Pnl() + tslao07Pnl() + nvdao07Pnl() + btci05Pnl() + mstrd03bPnl() + nvdad03Pnl();
       combinedEl.textContent = money(combined);
       combinedEl.classList.remove("pos", "neg", "flat");
       combinedEl.classList.add(signClass(combined - POSITIONS.leverageStart));
@@ -5014,9 +5062,9 @@
         pnlEl.classList.remove("pos", "neg", "flat");
         pnlEl.classList.add(signClass(rp));
         renderCashAndCombined(rp);
-        levEl.textContent = money(POSITIONS.leverageStart + rp + nvdaPnl() + qqqPnl() + googlPnl() + mstrPnl() + btc2Pnl() + nvda2Pnl() + hoodPnl() + ethsPnl() + solsPnl() + btcs3Pnl() + btcs4Pnl() + eths2Pnl() + sols2Pnl() + xrpsPnl() + eths3Pnl() + btcs5Pnl() + nvdas6Pnl() + spcxs7Pnl() + sols8Pnl() + eths9Pnl() + tslas10Pnl() + amzns11Pnl() + coins12Pnl() + nvdas13Pnl() + spcxs14Pnl() + eths15Pnl() + btcs16Pnl() + eths17Pnl() + btcs18Pnl() + nvdas19Pnl() + hoods20Pnl() + btcs21Pnl() + eths22Pnl() + sols24Pnl() + btcs25Pnl() + eths26Pnl() + btcs23Pnl() + btcs27Pnl() + eths28Pnl() + btcs29Pnl() + eths30Pnl() + nvdas30Pnl() + mstrd01Pnl() + nvdad01Pnl() + amznd01Pnl() + crcld01Pnl() + ethd02Pnl() + btcd02Pnl() + aapld02Pnl() + googld02Pnl() + ethd03Pnl() + ethd03bPnl() + btcd03Pnl() + mstrd03Pnl() + amznd03Pnl() + aapld03Pnl() + btcd03bPnl() + ethd03cPnl() + xrpd04Pnl() + nvdad04Pnl() + tslad04Pnl() + btcd04Pnl() + ethd04Pnl() + btce04Pnl() + ethe04Pnl() + sole05Pnl() + ethf05Pnl() + ethg05Pnl() + ethh05Pnl() + solk05Pnl() + btck06Pnl() + btcm07Pnl() + nvdan07Pnl() + spcxo07Pnl() + tslao07Pnl() + nvdao07Pnl() + btci05Pnl() + mstrd03bPnl() + nvdad03Pnl());
+        levEl.textContent = money(POSITIONS.leverageStart + rp + nvdaPnl() + qqqPnl() + googlPnl() + mstrPnl() + btc2Pnl() + nvda2Pnl() + hoodPnl() + ethsPnl() + solsPnl() + btcs3Pnl() + btcs4Pnl() + eths2Pnl() + sols2Pnl() + xrpsPnl() + eths3Pnl() + btcs5Pnl() + nvdas6Pnl() + spcxs7Pnl() + sols8Pnl() + eths9Pnl() + tslas10Pnl() + amzns11Pnl() + coins12Pnl() + nvdas13Pnl() + spcxs14Pnl() + eths15Pnl() + btcs16Pnl() + eths17Pnl() + btcs18Pnl() + nvdas19Pnl() + hoods20Pnl() + btcs21Pnl() + eths22Pnl() + sols24Pnl() + btcs25Pnl() + eths26Pnl() + btcs23Pnl() + btcs27Pnl() + eths28Pnl() + btcs29Pnl() + eths30Pnl() + nvdas30Pnl() + mstrd01Pnl() + nvdad01Pnl() + amznd01Pnl() + crcld01Pnl() + ethd02Pnl() + btcd02Pnl() + aapld02Pnl() + googld02Pnl() + ethd03Pnl() + ethd03bPnl() + btcd03Pnl() + mstrd03Pnl() + amznd03Pnl() + aapld03Pnl() + btcd03bPnl() + ethd03cPnl() + xrpd04Pnl() + nvdad04Pnl() + tslad04Pnl() + btcd04Pnl() + ethd04Pnl() + btce04Pnl() + ethe04Pnl() + sole05Pnl() + ethf05Pnl() + ethg05Pnl() + ethh05Pnl() + solk05Pnl() + btck06Pnl() + btcm07Pnl() + btcp07Pnl() + nvdan07Pnl() + spcxo07Pnl() + tslao07Pnl() + nvdao07Pnl() + btci05Pnl() + mstrd03bPnl() + nvdad03Pnl());
         levEl.classList.remove("pos", "neg", "flat");
-        levEl.classList.add(signClass(rp + nvdaPnl() + qqqPnl() + googlPnl() + mstrPnl() + btc2Pnl() + nvda2Pnl() + hoodPnl() + ethsPnl() + solsPnl() + btcs3Pnl() + btcs4Pnl() + eths2Pnl() + sols2Pnl() + xrpsPnl() + eths3Pnl() + btcs5Pnl() + nvdas6Pnl() + spcxs7Pnl() + sols8Pnl() + eths9Pnl() + tslas10Pnl() + amzns11Pnl() + coins12Pnl() + nvdas13Pnl() + spcxs14Pnl() + eths15Pnl() + btcs16Pnl() + eths17Pnl() + btcs18Pnl() + nvdas19Pnl() + hoods20Pnl() + btcs21Pnl() + eths22Pnl() + sols24Pnl() + btcs25Pnl() + eths26Pnl() + btcs23Pnl() + btcs27Pnl() + eths28Pnl() + btcs29Pnl() + eths30Pnl() + nvdas30Pnl() + mstrd01Pnl() + nvdad01Pnl() + amznd01Pnl() + crcld01Pnl() + ethd02Pnl() + btcd02Pnl() + aapld02Pnl() + googld02Pnl() + ethd03Pnl() + ethd03bPnl() + btcd03Pnl() + mstrd03Pnl() + amznd03Pnl() + aapld03Pnl() + btcd03bPnl() + ethd03cPnl() + xrpd04Pnl() + nvdad04Pnl() + tslad04Pnl() + btcd04Pnl() + ethd04Pnl() + btce04Pnl() + ethe04Pnl() + sole05Pnl() + ethf05Pnl() + ethg05Pnl() + ethh05Pnl() + solk05Pnl() + btck06Pnl() + btcm07Pnl() + nvdan07Pnl() + spcxo07Pnl() + tslao07Pnl() + nvdao07Pnl() + btci05Pnl() + mstrd03bPnl() + nvdad03Pnl()));
+        levEl.classList.add(signClass(rp + nvdaPnl() + qqqPnl() + googlPnl() + mstrPnl() + btc2Pnl() + nvda2Pnl() + hoodPnl() + ethsPnl() + solsPnl() + btcs3Pnl() + btcs4Pnl() + eths2Pnl() + sols2Pnl() + xrpsPnl() + eths3Pnl() + btcs5Pnl() + nvdas6Pnl() + spcxs7Pnl() + sols8Pnl() + eths9Pnl() + tslas10Pnl() + amzns11Pnl() + coins12Pnl() + nvdas13Pnl() + spcxs14Pnl() + eths15Pnl() + btcs16Pnl() + eths17Pnl() + btcs18Pnl() + nvdas19Pnl() + hoods20Pnl() + btcs21Pnl() + eths22Pnl() + sols24Pnl() + btcs25Pnl() + eths26Pnl() + btcs23Pnl() + btcs27Pnl() + eths28Pnl() + btcs29Pnl() + eths30Pnl() + nvdas30Pnl() + mstrd01Pnl() + nvdad01Pnl() + amznd01Pnl() + crcld01Pnl() + ethd02Pnl() + btcd02Pnl() + aapld02Pnl() + googld02Pnl() + ethd03Pnl() + ethd03bPnl() + btcd03Pnl() + mstrd03Pnl() + amznd03Pnl() + aapld03Pnl() + btcd03bPnl() + ethd03cPnl() + xrpd04Pnl() + nvdad04Pnl() + tslad04Pnl() + btcd04Pnl() + ethd04Pnl() + btce04Pnl() + ethe04Pnl() + sole05Pnl() + ethf05Pnl() + ethg05Pnl() + ethh05Pnl() + solk05Pnl() + btck06Pnl() + btcm07Pnl() + btcp07Pnl() + nvdan07Pnl() + spcxo07Pnl() + tslao07Pnl() + nvdao07Pnl() + btci05Pnl() + mstrd03bPnl() + nvdad03Pnl()));
         src.textContent = "Closed: stop hit, bought back at $63,351 (net incl. fees and funding)";
         if (mark != null && isFinite(mark)) markEl.textContent = formatPrice(mark);
         hit.className = "hit show stop";
